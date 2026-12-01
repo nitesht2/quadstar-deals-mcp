@@ -62,7 +62,12 @@ cd /opt/postiz && docker compose up -d
 ```bash
 apt-get install -y caddy   # (or the official cloudsmith repo)
 # Point a stable hostname at the VPS (Hostinger gives srvXXXX.hstgr.cloud).
-cp deploy/Caddyfile /etc/caddy/Caddyfile   # edit the hostname to yours
+# deploy/Caddyfile reads the site address from $POSTIZ_DOMAIN. Either substitute it:
+sed 's/{$POSTIZ_DOMAIN}/your.host.name/' deploy/Caddyfile > /etc/caddy/Caddyfile
+# ...or keep the placeholder and give Caddy the variable: systemctl edit caddy ->
+#   [Service]
+#   Environment=POSTIZ_DOMAIN=your.host.name
+# Postiz compose: put POSTIZ_DOMAIN=your.host.name in a .env file next to the compose file.
 systemctl restart caddy                    # auto-provisions Let's Encrypt cert
 ```
 **4a. Register a Postiz user:** open `https://<your-host>`, sign up (NOT_SECURED=true → no email confirm).
