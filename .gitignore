@@ -22,12 +22,15 @@ data/replied_tweets.json
 data/reply_feedback.json
 data/ab_counter.json
 .playwright-mcp/
+.pytest_cache/
 
 # graphify — all output is local only, never commit
 graphify-out/
 
-# Environment variables
+# Environment variables (per-profile files like .env.sneakers too)
 .env
+.env.*
+!.env.example
 
 # SQLite permanent archive (runtime data)
 data/quadstar.db
