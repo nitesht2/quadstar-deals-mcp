@@ -111,12 +111,15 @@ def test_scheduler_catches_executor_failures():
         # Patch run_in_executor to raise by patching the underlying function
         async def go():
             # Directly simulate: call _auto_run while its underlying work raises
-            orig = api.run_agent
-            api.run_agent = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom"))
+            # _auto_run runs _run_pipeline in an executor, so patch that.
+            # (Patching run_agent left the real scrape in place, so this test
+            # launched Playwright against live Amazon pages.)
+            orig = api._run_pipeline
+            api._run_pipeline = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom"))
             try:
                 await api._auto_run()
             finally:
-                api.run_agent = orig
+                api._run_pipeline = orig
         await go()
 
     # Should not raise
